@@ -29,7 +29,7 @@ public abstract class Biblioteksobjekt {
 
     //Getters
     public int getId() {
-        return int;
+        return id;
     }
 
     public String getTitel() {
@@ -81,5 +81,5 @@ public abstract class Biblioteksobjekt {
 
     //Abstrakt metod
 
-    public abstract void visaInformmation();
+    public abstract void visaInformation();
 }
