@@ -12,15 +12,15 @@ public class Tidskrift extends Biblioteksobjekt {
             int utgivningsar,
             String kategori,
             String utgivare,
-            int nummmer,
+            int nummer,
             String issn
     ) {
-        // Gemensammma egenskaper från superklassen
+        // Gemensamma egenskaper från superklassen
         super(id, titel, utgivningsar, kategori);
 
         //Tidskriftens egna egenskaper
         setUtgivare(utgivare);
-        setNummmer(nummmer);
+        setNummer(nummer);
         setIssn(issn);
     }
 
@@ -53,7 +53,7 @@ public class Tidskrift extends Biblioteksobjekt {
 
         if (nummer <= 0) {
             throw new IllegalArgumentException(
-                    "Numret mmåste vara större än 0."
+                    "Numret måste vara större än 0."
             );
         }
 
@@ -71,7 +71,7 @@ public class Tidskrift extends Biblioteksobjekt {
         this.issn = issn.trim();
     }
 
-    //Overide - Visa informmation
+    //Override - Visa information
     @Override
     public void visaInformation() {
 
