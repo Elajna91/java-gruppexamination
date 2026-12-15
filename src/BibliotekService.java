@@ -28,5 +28,14 @@ public class BibliotekService {
             objekt.visaInformation();
         }
     }
-
+    // Metod som tar emot argument (int id) med for-each-loop och returnerar ett Biblioteksobjekt
+    // eller null om inget hittas
+    public Biblioteksobjekt hittaMedId(int id) {
+        for (Biblioteksobjekt objekt : objektLista) {
+            if (objekt.getId() == id) {
+                return objekt;
+            }
+        }
+        return null;
+    }
 }
