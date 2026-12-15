@@ -38,4 +38,21 @@ public class BibliotekService {
         }
         return null;
     }
+    // Tar emot argument (string sokord) när metoden anropas
+    // Int traffar = 0 skapar som håller koll på hur många objekt som matchar sökning.
+    // Tolowercase gör att det inte blir skiftlägeskänsligt och inte returnerar false pga stor bokstav.
+    // loopen går genom varje objekt, .contains() tittar i titel i varje objekt för att se om användarens sökord matchar
+    public void sok (String sokord) {
+        int traffar = 0;
+        for (Biblioteksobjekt objekt : objektLista) {
+            if (objekt.getTitel().toLowerCase().contains(sokord.toLowerCase())) {
+                objekt.visaInformation();
+                traffar++;
+            }
+        }
+        // om sökordet inte matchar och traffar förblir 0 körs blir utskrift inge träff.
+        if (traffar == 0) {
+            System.out.println("Ingen träff");
+        }
+    }
 }
