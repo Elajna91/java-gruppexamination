@@ -86,4 +86,18 @@ public class BibliotekService {
         System.out.println("Uppdaterade objekt med id " + id + ".");
         return true;
     }
+    public boolean laggTill(Biblioteksobjekt objekt) {
+        if (objekt == null) {
+            System.out.println("Ogiltigt objekt: kunde inte lägga till (null).");
+            return false;
+        }
+        if (objekt.getId() <= 0 || hittaMedId(objekt.getId()) != null) {
+            System.out.println("Ogiltigt eller redan upptaget id: " + objekt.getId() + ".");
+            return false;
+        }
+        objektLista.add(objekt);
+        System.out.println("Lade till objekt med id " + objekt.getId() + ".");
+        return true;
+    }
+    
 }
