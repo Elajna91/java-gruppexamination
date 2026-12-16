@@ -1,22 +1,43 @@
+import java.util.List;
+import java.util.NoSuchElementException;
+
 public class Meny {
 
+    // ========================================
+    // INSTANSVARIABLER
+    // ========================================
 
-    //Instansvariabler
     private final BibliotekService bibliotek;
-    private final AuthService auth;
+    private final Inloggning inloggning;
+    private final Inmatning inmatning;
+    private final List<Anvandare> anvandare;
 
     private boolean programKors = true;
 
     private static final String VERSION = "1.0.0";
 
 
-    //Konstruktor
-    public Meny(BibliotekService bibliotek, AuthService auth) {
+    // ========================================
+    // KONSTRUKTOR
+    // ========================================
+
+    public Meny(
+            BibliotekService bibliotek,
+            Inloggning inloggning,
+            Inmatning inmatning,
+            List<Anvandare> anvandare
+    ) {
         this.bibliotek = bibliotek;
-        this.auth = auth;
+        this.inloggning = inloggning;
+        this.inmatning = inmatning;
+        this.anvandare = anvandare;
     }
 
-    //Programloop
+
+    // ========================================
+    // PROGRAMLOOP
+    // ========================================
+
     public void starta() {
 
         programKors = true;
@@ -27,11 +48,13 @@ public class Meny {
 
                 visaHeader();
 
-                if (auth.arInloggad()) {
+                if (inloggning.arPersonal()) {
 
                     visaPersonalMeny();
 
-                    int val = Inmatning.lasHeltal("Ange ditt val: ");
+                    int val = inmatning.lasHeltal(
+                            "Ange ditt val: "
+                    );
 
                     hanteraPersonalVal(val);
 
@@ -39,7 +62,9 @@ public class Meny {
 
                     visaGastMeny();
 
-                    int val = Inmatning.lasHeltal("Ange ditt val: ");
+                    int val = inmatning.lasHeltal(
+                            "Ange ditt val: "
+                    );
 
                     hanteraGastVal(val);
                 }
@@ -47,12 +72,19 @@ public class Meny {
             } catch (IllegalArgumentException e) {
 
                 visaFelmeddelande(e.getMessage());
+
+            } catch (NoSuchElementException e) {
+
+                avsluta();
             }
         }
     }
 
 
-    //Header
+    // ========================================
+    // HEADER
+    // ========================================
+
     private void visaHeader() {
 
         System.out.println();
@@ -61,31 +93,48 @@ public class Meny {
 
         System.out.println(
                 Farger.CYAN + Farger.FET +
-                        "          LIBRARYVIEWR" +
+                        "              BIBLIOTEKET" +
                         Farger.RESET
         );
 
         System.out.println(
                 Farger.GRA +
-                        "    Library Management System" +
-                        Farger.RESET
-        );
-
-        System.out.println(
-                Farger.GRA +
-                        "          Version " + VERSION +
+                        "             Version " + VERSION +
                         Farger.RESET
         );
 
         visaAvdelare();
 
-        if (auth.arInloggad()) {
+        // Visar aktuell användare och roll
+
+        if (inloggning.arInloggad()) {
+
+            Anvandare aktuell =
+                    inloggning.getInloggadAnvandare();
 
             System.out.println(
                     "Användare: " +
-                            Farger.GRON + "Personal" +
+                            Farger.CYAN +
+                            aktuell.getAnvandarnamn() +
                             Farger.RESET
             );
+
+            if (inloggning.arPersonal()) {
+
+                System.out.println(
+                        "Roll: " +
+                                Farger.GRON + "Personal" +
+                                Farger.RESET
+                );
+
+            } else {
+
+                System.out.println(
+                        "Roll: " +
+                                Farger.GUL + "Användare" +
+                                Farger.RESET
+                );
+            }
 
         } else {
 
@@ -100,15 +149,33 @@ public class Meny {
     }
 
 
-    //Gästmeny
+    // ========================================
+    // GÄSTMENY / ANVÄNDARMENY
+    // ========================================
+
     private void visaGastMeny() {
 
-        visaRubrik("GÄSTMENY");
+        if (inloggning.arInloggad()) {
+
+            visaRubrik("ANVÄNDARMENY");
+
+        } else {
+
+            visaRubrik("GÄSTMENY");
+        }
 
         visaMenyalternativ(1, "Visa alla objekt");
         visaMenyalternativ(2, "Sök på ID");
         visaMenyalternativ(3, "Fritextsökning");
-        visaMenyalternativ(4, "Logga in som personal");
+
+        if (inloggning.arInloggad()) {
+
+            visaMenyalternativ(4, "Logga ut");
+
+        } else {
+
+            visaMenyalternativ(4, "Logga in");
+        }
 
         System.out.println();
 
@@ -118,7 +185,10 @@ public class Meny {
     }
 
 
-    //Personalmeny
+    // ========================================
+    // PERSONALMENY
+    // ========================================
+
     private void visaPersonalMeny() {
 
         visaRubrik("PERSONALMENY");
@@ -126,8 +196,6 @@ public class Meny {
         visaMenyalternativ(1, "Visa alla objekt");
         visaMenyalternativ(2, "Sök på ID");
         visaMenyalternativ(3, "Fritextsökning");
-
-        System.out.println();
 
         visaRubrik("ADMINISTRATION");
 
@@ -144,15 +212,32 @@ public class Meny {
     }
 
 
-    //Hantera gästens meny val
+    // ========================================
+    // HANTERA GÄSTENS MENYVAL
+    // ========================================
+
     private void hanteraGastVal(int val) {
 
         switch (val) {
 
             case 1 -> visaAllaObjekt();
+
             case 2 -> sokPaId();
+
             case 3 -> sokFritext();
-            case 4 -> loggaIn();
+
+            case 4 -> {
+
+                if (inloggning.arInloggad()) {
+
+                    loggaUt();
+
+                } else {
+
+                    loggaIn();
+                }
+            }
+
             case 0 -> avsluta();
 
             default -> visaFelmeddelande(
@@ -162,18 +247,28 @@ public class Meny {
     }
 
 
-    // Hantera personalens meny val
+    // ========================================
+    // HANTERA PERSONALENS MENYVAL
+    // ========================================
+
     private void hanteraPersonalVal(int val) {
 
         switch (val) {
 
             case 1 -> visaAllaObjekt();
+
             case 2 -> sokPaId();
+
             case 3 -> sokFritext();
+
             case 4 -> registreraObjekt();
+
             case 5 -> redigeraObjekt();
+
             case 6 -> taBortObjekt();
+
             case 7 -> loggaUt();
+
             case 0 -> avsluta();
 
             default -> visaFelmeddelande(
@@ -183,7 +278,10 @@ public class Meny {
     }
 
 
-    //Visa alla biblioteksobjekt
+    // ========================================
+    // VISA ALLA BIBLIOTEKSOBJEKT
+    // ========================================
+
     private void visaAllaObjekt() {
 
         visaRubrik("BIBLIOTEKSKATALOG");
@@ -192,14 +290,20 @@ public class Meny {
     }
 
 
-    //Sök på Id
+    // ========================================
+    // SÖK PÅ ID
+    // ========================================
+
     private void sokPaId() {
 
         visaRubrik("SÖK PÅ ID");
 
-        int id = Inmatning.lasHeltal("Ange objektets ID: ");
+        int id = inmatning.lasHeltal(
+                "Ange objektets ID: "
+        );
 
-        Biblioteksobjekt objekt = bibliotek.sokPaId(id);
+        Biblioteksobjekt objekt =
+                bibliotek.hittaMedId(id);
 
         if (objekt == null) {
 
@@ -207,49 +311,41 @@ public class Meny {
                     "Inget objekt hittades med ID " + id
             );
 
-        } else {
-
-            visaBekraftelse("Objekt hittades!");
-
-            objekt.visaInformation();
+            return;
         }
+
+        visaBekraftelse("Objekt hittades!");
+
+        objekt.visaInformation();
     }
 
 
-    //Fritext sökning
+    // ========================================
+    // FRITEXTSÖKNING
+    // ========================================
+
     private void sokFritext() {
 
         visaRubrik("FRITEXTSÖKNING");
 
-        System.out.println("Sök efter titel eller kategori.");
+        System.out.println(
+                "Sök efter titel eller kategori."
+        );
 
-        String sokord = Inmatning.lasObligatoriskText(
+        String sokord = lasObligatoriskText(
                 "Ange sökord: "
         );
 
-        var resultat = bibliotek.sokFritext(sokord);
+        // BibliotekService visar själv alla träffar
 
-        if (resultat.isEmpty()) {
-
-            visaFelmeddelande(
-                    "Inga matchande objekt hittades."
-            );
-
-            return;
-        }
-
-        visaBekraftelse(
-                resultat.size() + " objekt hittades."
-        );
-
-        for (Biblioteksobjekt objekt : resultat) {
-
-            objekt.visaInformation();
-        }
+        bibliotek.sok(sokord);
     }
 
 
-    //Registrera nytt objekt
+    // ========================================
+    // REGISTRERA NYTT OBJEKT
+    // ========================================
+
     private void registreraObjekt() {
 
         if (!kontrolleraBehorighet()) {
@@ -258,174 +354,18 @@ public class Meny {
 
         visaRubrik("REGISTRERA NYTT OBJEKT");
 
-        visaMenyalternativ(1, "Bok");
-        visaMenyalternativ(2, "Tidskrift");
-        visaMenyalternativ(3, "Ljudbok");
-        visaMenyalternativ(0, "Tillbaka");
+        // Tillfälligt tills BibliotekService är färdig
 
-        int typ = Inmatning.lasHeltal("Välj objekttyp: ");
-
-        if (typ == 0) {
-            return;
-        }
-
-        if (typ < 1 || typ > 3) {
-
-            visaFelmeddelande("Ogiltig objekttyp.");
-
-            return;
-        }
-
-        //Gemensamma egenskaper från Biblioteksobjekt
-        String titel = Inmatning.lasObligatoriskText(
-                "Ange titel: "
-        );
-
-        int utgivningsar = lasPositivtHeltal(
-                "Ange utgivningsår: "
-        );
-
-        String kategori = Inmatning.lasObligatoriskText(
-                "Ange kategori: "
-        );
-
-        int id = bibliotek.genereraId();
-
-        Biblioteksobjekt objekt;
-
-        //Skapar rätt typ av biblioteksobjekt
-        switch (typ) {
-
-            case 1 -> objekt = skapaBok(
-                    id, titel, utgivningsar, kategori
-            );
-
-            case 2 -> objekt = skapaTidskrift(
-                    id, titel, utgivningsar, kategori
-            );
-
-            case 3 -> objekt = skapaLjudbok(
-                    id, titel, utgivningsar, kategori
-            );
-
-            default -> {
-                return;
-            }
-        }
-
-        //Lägger till objektet i bibliotekets lista
-        if (bibliotek.laggTill(objekt)) {
-
-            visaBekraftelse(
-                    "Objektet har registrerats!"
-            );
-
-            System.out.println(
-                    "Tilldelat ID: " + objekt.getId()
-            );
-
-        } else {
-
-            visaFelmeddelande(
-                    "Objektet kunde inte registreras."
-            );
-        }
-    }
-
-
-    //Skapa bok
-    private Bok skapaBok(
-            int id,
-            String titel,
-            int utgivningsar,
-            String kategori
-    ) {
-
-        //Författare får lämnas tom enligt Bok.java
-        String forfattare = Inmatning.lasText(
-                "Ange författare (valfritt): "
-        );
-
-        int antalsidor = lasPositivtHeltal(
-                "Ange antal sidor: "
-        );
-
-        return new Bok(
-                id,
-                titel,
-                utgivningsar,
-                kategori,
-                forfattare,
-                antalsidor
+        visaVarning(
+                "Registreringsfunktionen är under utveckling."
         );
     }
 
 
-    //Skapa Tidskrift
-    private Tidskrift skapaTidskrift(
-            int id,
-            String titel,
-            int utgivningsar,
-            String kategori
-    ) {
+    // ========================================
+    // REDIGERA BEFINTLIGT OBJEKT
+    // ========================================
 
-        String utgivare = Inmatning.lasObligatoriskText(
-                "Ange utgivare: "
-        );
-
-        int nummer = lasPositivtHeltal(
-                "Ange tidskriftsnummer: "
-        );
-
-        String issn = Inmatning.lasObligatoriskText(
-                "Ange ISSN: "
-        );
-
-        return new Tidskrift(
-                id,
-                titel,
-                utgivningsar,
-                kategori,
-                utgivare,
-                nummer,
-                issn
-        );
-    }
-
-
-    //Skapa Ljudbok
-    private Ljudbok skapaLjudbok(
-            int id,
-            String titel,
-            int utgivningsar,
-            String kategori
-    ) {
-
-        String inlasare = Inmatning.lasObligatoriskText(
-                "Ange inläsare: "
-        );
-
-        int speltid = lasPositivtHeltal(
-                "Ange speltid i minuter: "
-        );
-
-        String sprak = Inmatning.lasObligatoriskText(
-                "Ange språk: "
-        );
-
-        return new Ljudbok(
-                id,
-                titel,
-                utgivningsar,
-                kategori,
-                inlasare,
-                speltid,
-                sprak
-        );
-    }
-
-
-    //Redigera befintligt objekt
     private void redigeraObjekt() {
 
         if (!kontrolleraBehorighet()) {
@@ -434,11 +374,12 @@ public class Meny {
 
         visaRubrik("REDIGERA OBJEKT");
 
-        int id = Inmatning.lasHeltal(
+        int id = inmatning.lasHeltal(
                 "Ange ID på objektet: "
         );
 
-        Biblioteksobjekt objekt = bibliotek.sokPaId(id);
+        Biblioteksobjekt objekt =
+                bibliotek.hittaMedId(id);
 
         if (objekt == null) {
 
@@ -453,7 +394,7 @@ public class Meny {
 
         visaRubrik("NY INFORMATION");
 
-        String titel = Inmatning.lasObligatoriskText(
+        String titel = lasObligatoriskText(
                 "Ange ny titel: "
         );
 
@@ -461,33 +402,25 @@ public class Meny {
                 "Ange nytt utgivningsår: "
         );
 
-        String kategori = Inmatning.lasObligatoriskText(
+        String kategori = lasObligatoriskText(
                 "Ange ny kategori: "
         );
 
-        boolean uppdaterad = bibliotek.redigera(
+        // Uppdaterar objektets gemensamma egenskaper
+
+        bibliotek.redigera(
                 id,
                 titel,
                 utgivningsar,
                 kategori
         );
-
-        if (uppdaterad) {
-
-            visaBekraftelse(
-                    "Objektet har uppdaterats!"
-            );
-
-        } else {
-
-            visaFelmeddelande(
-                    "Objektet kunde inte uppdateras."
-            );
-        }
     }
 
 
-    //Ta bort objekt
+    // ========================================
+    // TA BORT OBJEKT
+    // ========================================
+
     private void taBortObjekt() {
 
         if (!kontrolleraBehorighet()) {
@@ -496,11 +429,12 @@ public class Meny {
 
         visaRubrik("TA BORT OBJEKT");
 
-        int id = Inmatning.lasHeltal(
+        int id = inmatning.lasHeltal(
                 "Ange ID på objektet: "
         );
 
-        Biblioteksobjekt objekt = bibliotek.sokPaId(id);
+        Biblioteksobjekt objekt =
+                bibliotek.hittaMedId(id);
 
         if (objekt == null) {
 
@@ -511,71 +445,92 @@ public class Meny {
 
         objekt.visaInformation();
 
-        visaVarning("Objektet kommer att tas bort.");
-
-        boolean bekraftat = Inmatning.lasJaNej(
-                "Är du säker? (ja/nej): "
+        visaVarning(
+                "Objektet kommer att tas bort."
         );
 
-        if (!bekraftat) {
+        if (!lasJaNej("Är du säker? (ja/nej): ")) {
 
             visaVarning("Borttagningen avbröts.");
 
             return;
         }
 
-        if (bibliotek.taBort(id)) {
-
-            visaBekraftelse(
-                    "Objektet har tagits bort!"
-            );
-
-        } else {
-
-            visaFelmeddelande(
-                    "Objektet kunde inte tas bort."
-            );
-        }
+        bibliotek.taBort(id);
     }
 
 
-    //Inloggning
+    // ========================================
+    // INLOGGNING
+    // ========================================
+
     private void loggaIn() {
 
-        visaRubrik("PERSONALINLOGGNING");
+        visaRubrik("INLOGGNING");
 
-        String losenord = Inmatning.lasText(
+        String anvandarnamn = lasObligatoriskText(
+                "Ange användarnamn: "
+        );
+
+        String losenord = inmatning.lasText(
                 "Ange lösenord: "
         );
 
-        if (auth.loggaIn(losenord)) {
+        Anvandare hittadAnvandare = null;
+
+        // Söker efter användaren i listan
+
+        for (Anvandare person : anvandare) {
+
+            if (person.getAnvandarnamn()
+                    .equals(anvandarnamn)) {
+
+                hittadAnvandare = person;
+
+                break;
+            }
+        }
+
+        // Kontrollerar användarens lösenord
+
+        if (inloggning.loggaIn(
+                hittadAnvandare, losenord
+        )) {
 
             visaBekraftelse(
-                    "Du är nu inloggad som personal!"
+                    "Välkommen, " +
+                            hittadAnvandare.getAnvandarnamn() +
+                            "!"
             );
 
         } else {
 
             visaFelmeddelande(
-                    "Felaktigt lösenord. Försök igen."
+                    "Felaktigt användarnamn eller lösenord."
             );
         }
     }
 
 
-    //Utloggning
+    // ========================================
+    // UTLOGGNING
+    // ========================================
+
     private void loggaUt() {
 
-        auth.loggaUt();
+        inloggning.loggaUt();
 
         visaBekraftelse("Du har loggats ut.");
     }
 
 
-    //Behörighetskontroll
+    // ========================================
+    // BEHÖRIGHETSKONTROLL
+    // ========================================
+
     private boolean kontrolleraBehorighet() {
 
-        if (!auth.arInloggad()) {
+        if (!inloggning.arPersonal()) {
 
             visaFelmeddelande(
                     "Du måste vara inloggad som personal."
@@ -588,12 +543,17 @@ public class Meny {
     }
 
 
-    //Läs positivt heltal
+    // ========================================
+    // HJÄLPMETODER FÖR INMATNING
+    // ========================================
+
     private int lasPositivtHeltal(String meddelande) {
 
         while (true) {
 
-            int varde = Inmatning.lasHeltal(meddelande);
+            int varde = inmatning.lasHeltal(
+                    meddelande
+            );
 
             if (varde > 0) {
 
@@ -607,13 +567,64 @@ public class Meny {
     }
 
 
-    //Visuella hjälpmetoder
+    private String lasObligatoriskText(
+            String meddelande
+    ) {
+
+        while (true) {
+
+            String text = inmatning.lasText(
+                    meddelande
+            );
+
+            if (!text.isBlank()) {
+
+                return text.trim();
+            }
+
+            visaFelmeddelande(
+                    "Värdet får inte vara tomt."
+            );
+        }
+    }
+
+
+    private boolean lasJaNej(String meddelande) {
+
+        while (true) {
+
+            String svar = inmatning.lasText(
+                    meddelande
+            ).trim();
+
+            if (svar.equalsIgnoreCase("ja")) {
+
+                return true;
+            }
+
+            if (svar.equalsIgnoreCase("nej")) {
+
+                return false;
+            }
+
+            visaFelmeddelande(
+                    "Du måste svara ja eller nej."
+            );
+        }
+    }
+
+
+    // ========================================
+    // VISUELLA HJÄLPMETODER
+    // ========================================
+
     private void visaRubrik(String rubrik) {
 
         System.out.println();
 
         System.out.println(
-                Farger.CYAN + Farger.FET +
+                Farger.CYAN +
+                        Farger.FET +
                         rubrik +
                         Farger.RESET
         );
@@ -632,7 +643,10 @@ public class Meny {
     }
 
 
-    private void visaMenyalternativ(int nummer, String text) {
+    private void visaMenyalternativ(
+            int nummer,
+            String text
+    ) {
 
         System.out.printf(
                 "%s[%02d]%s %s%n",
@@ -680,16 +694,21 @@ public class Meny {
     }
 
 
-    //Avsluta programmet
+    // ========================================
+    // AVSLUTA PROGRAMMET
+    // ========================================
+
     private void avsluta() {
 
         programKors = false;
+
+        inloggning.loggaUt();
 
         visaAvdelare();
 
         System.out.println(
                 Farger.CYAN +
-                        "Tack för att du använder LibraryViewr!" +
+                        "Tack för ditt besök på biblioteket!" +
                         Farger.RESET
         );
 

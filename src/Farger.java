@@ -6,7 +6,7 @@ public class Farger {
     // Textformatering
     public static final String FET = "\u001B[1m";
 
-    // Grundfärger
+    // Färger
     public static final String ROD = "\u001B[31m";
     public static final String GRON = "\u001B[32m";
     public static final String GUL = "\u001B[33m";
