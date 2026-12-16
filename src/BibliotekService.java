@@ -4,7 +4,7 @@ import java.util.List;
 
 // Ny class som samlar all logik
 // List <biblioteksobjekt> är typen talar om för listan att den får hålla
-// Objekt som bara får hålla objekt som ör ett Biblioteksobjekt.
+// Objekt som bara får hålla objekt som är ett Biblioteksobjekt.
 // objektLista är variabelnamnet, new ArrayList skapar listan i minnet.
 // objektLista lagrar listan.
 public class BibliotekService {
@@ -45,7 +45,8 @@ public class BibliotekService {
     public void sok (String sokord) {
         int traffar = 0;
         for (Biblioteksobjekt objekt : objektLista) {
-            if (objekt.getTitel().toLowerCase().contains(sokord.toLowerCase())) {
+            if (objekt.getTitel().toLowerCase().contains(sokord.toLowerCase())
+                || objekt.getKategori().toLowerCase().contains(sokord.toLowerCase())) {
                 objekt.visaInformation();
                 traffar++;
             }
@@ -54,5 +55,22 @@ public class BibliotekService {
         if (traffar == 0) {
             System.out.println("Ingen träff");
         }
+
+    }
+    // Hämtar först objektet med hjälp av hittaMedId
+    // Om objektet finns (inte är null) tar vi bort det ur listan och returnerar true.
+    // Finns inget objekt med det id:t skriver vi ett meddelande och returnerar false utan att krascha.
+    public boolean taBort(int id) {
+        Biblioteksobjekt objekt = hittaMedId(id);
+        if (objekt != null) {
+            objektLista.remove(objekt);
+            System.out.println("Tog bort objekt med id " + id + ".");
+            return true;
+        }
+        System.out.println("Inget objekt med id " + id + " hittades.");
+        return false;
     }
 }
+
+//kvar scanner och redigera/ändra
+//scanner ligga i main eller separat klass? KonsolMeny?
