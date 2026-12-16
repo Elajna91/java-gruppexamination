@@ -28,7 +28,7 @@ public class BibliotekService {
             objekt.visaInformation();
         }
     }
-    // Metod som tar emot argument (int id) med for-each-loop och returnerar ett Biblioteksobjekt
+    // Metod som tar emot argument (int id) med for-each-loop och returnerar ett Biblioteksobjekt när den blir anropad.
     // eller null om inget hittas
     public Biblioteksobjekt hittaMedId(int id) {
         for (Biblioteksobjekt objekt : objektLista) {
@@ -52,7 +52,7 @@ public class BibliotekService {
             }
         }
         // om sökordet inte matchar och traffar förblir 0 körs blir utskrift inge träff.
-        if (traffar == 0) {
+            if (traffar == 0) {
             System.out.println("Ingen träff");
         }
 
@@ -70,7 +70,20 @@ public class BibliotekService {
         System.out.println("Inget objekt med id " + id + " hittades.");
         return false;
     }
-}
+    // Uppdaterar gemensamma fält (titel, utgivningsår, kategori) för objektet med angivet id.
+    // Sker med hjälp av att man anropar medtoden hittaMedId(id) metoden fångar upp det man skickar man.
+    // Returnerar true vid uppdatering, false om id saknas. Ogiltiga värden kastar IllegalArgumentException från setters.
+    public boolean redigera(int id, String titel, int utgivningsar, String kategori) {
+        Biblioteksobjekt objekt = hittaMedId(id);
+        if (objekt == null) {
+            System.out.println("Inget objekt med id " + id + " hittades.");
+            return false;
+        }
 
-//kvar scanner och redigera/ändra
-//scanner ligga i main eller separat klass? KonsolMeny?
+        objekt.setTitel(titel);
+        objekt.setUtgivningsar(utgivningsar);
+        objekt.setKategori(kategori);
+        System.out.println("Uppdaterade objekt med id " + id + ".");
+        return true;
+    }
+}
