@@ -99,17 +99,5 @@ public class BibliotekService {
         System.out.println("Lade till objekt med id " + objekt.getId() + ".");
         return true;
     }
-
-    // Genererar nästa lediga unika ID baserat på högsta befintliga ID i listan.
-    public int genereraId() {
-        int hogstaId = 0;
-        for (Biblioteksobjekt objekt : objektLista) {
-            if (objekt.getId() > hogstaId) {
-                hogstaId = objekt.getId();
-            }
-        }
-        return hogstaId + 1;
-    }
-
-
+    
 }
