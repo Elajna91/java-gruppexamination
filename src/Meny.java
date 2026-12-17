@@ -347,18 +347,129 @@ public class Meny {
     // ========================================
 
     private void registreraObjekt() {
-
         if (!kontrolleraBehorighet()) {
             return;
         }
 
         visaRubrik("REGISTRERA NYTT OBJEKT");
 
-        // Tillfälligt tills BibliotekService är färdig
+        // Välj vilken typ av objekt som ska skapas
+        visaMenyalternativ(1, "Bok");
+        visaMenyalternativ(2, "Tidskrift");
+        visaMenyalternativ(3, "Ljudbok");
+        visaMenyalternativ(0, "Tillbaka");
 
-        visaVarning(
-                "Registreringsfunktionen är under utveckling."
+        int val = inmatning.lasHeltal("Ange ditt val: ");
+
+        if (val == 0) {
+            return;
+        }
+
+        if (val < 1 || val > 3) {
+            visaFelmeddelande("Ogiltigt val.");
+            return;
+        }
+
+        // Gemensamma egenskaper för alla objekt
+        int id = lasPositivtHeltal("Ange ID: ");
+
+        // Kontrollera att ID inte redan används
+        if (bibliotek.hittaMedId(id) != null) {
+            visaFelmeddelande("Detta ID används redan.");
+            return;
+        }
+
+        String titel = lasObligatoriskText("Ange titel: ");
+
+        int utgivningsar = lasPositivtHeltal(
+                "Ange utgivningsår: "
         );
+
+        String kategori = lasObligatoriskText(
+                "Ange kategori: "
+        );
+
+        // Referens till det nya objektet
+        Biblioteksobjekt nyttObjekt;
+
+        // Skapar rätt typ av objekt beroende på menyval
+        switch (val) {
+
+            case 1 -> {
+                String forfattare = lasObligatoriskText(
+                        "Ange författare: "
+                );
+
+                int antalSidor = lasPositivtHeltal(
+                        "Ange antal sidor: "
+                );
+
+                nyttObjekt = new Bok(
+                        id,
+                        titel,
+                        utgivningsar,
+                        kategori,
+                        forfattare,
+                        antalSidor
+                );
+            }
+
+            case 2 -> {
+                String utgivare = lasObligatoriskText(
+                        "Ange utgivare: "
+                );
+
+                int nummer = lasPositivtHeltal(
+                        "Ange nummer: "
+                );
+
+                String issn = lasObligatoriskText(
+                        "Ange ISSN: "
+                );
+
+                nyttObjekt = new Tidskrift(
+                        id,
+                        titel,
+                        utgivningsar,
+                        kategori,
+                        utgivare,
+                        nummer,
+                        issn
+                );
+            }
+
+            case 3 -> {
+                String upplasare = lasObligatoriskText(
+                        "Ange uppläsare: "
+                );
+
+                int speltid = lasPositivtHeltal(
+                        "Ange speltid i minuter: "
+                );
+
+                String sprak = lasObligatoriskText(
+                        "Ange språk: "
+                );
+
+                nyttObjekt = new Ljudbok(
+                        id,
+                        titel,
+                        utgivningsar,
+                        kategori,
+                        upplasare,
+                        speltid,
+                        sprak
+                );
+            }
+
+            default -> {
+                visaFelmeddelande("Ogiltigt val.");
+                return;
+            }
+        }
+
+        // Lägger till det nya objektet i bibliotekets lista
+        bibliotek.laggTill(nyttObjekt);
     }
 
 

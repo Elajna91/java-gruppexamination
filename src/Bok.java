@@ -22,12 +22,15 @@ public class Bok extends Biblioteksobjekt{
 
     // Setter som tar emot argument antalsidor och kör villkor:
     // Om antalsidor är > 0 så sätt nya värdet värde, annars skicka felmeddelande.
-    public void setAntalsidor (int antalsidor) {
-        if (antalsidor > 0) {
-            this.antalsidor = antalsidor;
-        } else {
-            System.out.println("Ogiltigt antal sidor, var god skriv in korrekt sidor");
+    public void setAntalsidor(int antalsidor) {
+
+        if (antalsidor <= 0) {
+            throw new IllegalArgumentException(
+                    "Antalet sidor måste vara större än 0."
+            );
         }
+
+        this.antalsidor = antalsidor;
     }
 
     // Getters
@@ -40,9 +43,20 @@ public class Bok extends Biblioteksobjekt{
     }
 
     @Override
-    public void visaInformation () {
-        System.out.println("Bok: " + getTitel() + " | " + getUtgivningsar() + " | " + forfattare + " | " + antalsidor + " Sidor");
-        System.out.println("ID: " + getId() + " | Kategori: " + getKategori());
+    public void visaInformation() {
+
+        System.out.println("========================================");
+        System.out.println("                  BOK");
+        System.out.println("========================================");
+
+        System.out.println("ID:           " + getId());
+        System.out.println("Titel:        " + getTitel());
+        System.out.println("Utgivningsår: " + getUtgivningsar());
+        System.out.println("Kategori:     " + getKategori());
+        System.out.println("Författare:   " + forfattare);
+        System.out.println("Antal sidor:  " + antalsidor);
+
+        System.out.println("========================================");
     }
 
 }
